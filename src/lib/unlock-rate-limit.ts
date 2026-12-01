@@ -36,10 +36,7 @@ function activeBucket(bucket: UnlockBucket | undefined, now: number): UnlockBuck
 }
 
 /** Whether another try is allowed right now (does not mutate). */
-export function checkUnlockLimit(
-  bucket: UnlockBucket | undefined,
-  now: number,
-): UnlockLimitResult {
+export function checkUnlockLimit(bucket: UnlockBucket | undefined, now: number): UnlockLimitResult {
   const current = activeBucket(bucket, now)
   if (current.failures >= UNLOCK_MAX_ATTEMPTS) {
     return {

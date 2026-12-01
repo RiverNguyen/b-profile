@@ -9,7 +9,11 @@ import { db } from '@/lib/server/db'
 export const metadata = { title: 'Thống kê' }
 
 /** First paint is server-rendered: the data for the URL's profile and range seeds SWR's cache. */
-export default async function StatsPage({ searchParams }: PageProps<'/[locale]/admin/stats'>) {
+export default async function StatsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const { days, profile } = await loadStatsParams(searchParams)
   const profiles = await db.profile.findMany({
     orderBy: { viewCount: 'desc' },

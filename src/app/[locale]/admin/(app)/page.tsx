@@ -21,7 +21,11 @@ function greeting(name: string) {
 }
 
 /** First paint is server-rendered: the data for the URL's range is handed to SWR as its cache. */
-export default async function DashboardPage({ searchParams }: PageProps<'/[locale]/admin'>) {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const user = await requireAdmin()
   const { days } = await loadOverviewParams(searchParams)
   // JSON round trip: the same shape (dates as strings) SWR gets from the API
