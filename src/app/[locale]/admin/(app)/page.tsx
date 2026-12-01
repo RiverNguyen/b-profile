@@ -4,7 +4,7 @@ import { OverviewView } from '@/app/[locale]/admin/(app)/overview-view'
 import type { Json } from '@/lib/admin/fetcher'
 import { loadOverviewParams, overviewUrl } from '@/lib/admin/search-params'
 import { getOverview } from '@/lib/server/analytics'
-import { requireAdmin } from '@/lib/server/session'
+import { requireStaff } from '@/lib/server/session'
 
 export const metadata = { title: 'Tổng quan' }
 
@@ -26,7 +26,7 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const user = await requireAdmin()
+  const user = await requireStaff()
   const { days } = await loadOverviewParams(searchParams)
   // JSON round trip: the same shape (dates as strings) SWR gets from the API
   const initial = JSON.parse(JSON.stringify(await getOverview(days))) as Json<

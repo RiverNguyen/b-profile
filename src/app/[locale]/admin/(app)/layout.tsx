@@ -6,11 +6,11 @@ import { SiteHeader } from '@/components/admin/site-header'
 import { UploadProvider } from '@/components/admin/upload/upload-provider'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { db } from '@/lib/server/db'
-import { requireAdmin } from '@/lib/server/session'
+import { requireStaff } from '@/lib/server/session'
 import { EMPTY_USAGE, getStorageUsage } from '@/lib/server/storage-usage'
 
 export default async function AdminAppLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireAdmin()
+  const user = await requireStaff()
   const [profileCount, storage] = await Promise.all([
     db.profile.count(),
     // real R2 usage (cached a minute), not the sum of profile PDFs
@@ -22,7 +22,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       <UploadProvider>
         <SidebarProvider>
           <AppSidebar
-            user={{ name: user.name, email: user.email }}
+            user={{ name: user.name, email: user.email, role: user.role }}
             profileCount={profileCount}
             storageBytes={storage.total.bytes}
           />

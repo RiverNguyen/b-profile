@@ -1,12 +1,6 @@
-import { ComingSoon } from '@/components/admin/coming-soon'
+import { redirect } from 'next/navigation'
 
-export const metadata = { title: 'Cài đặt' }
-
+/** Members live under /admin/users; keep this path so old bookmarks still work. */
 export default function SettingsPage() {
-  return (
-    <ComingSoon
-      title='Cài đặt'
-      text='Thành viên, vai trò và thông tin công ty sẽ có ở đây. Thêm quản trị viên bằng `neon neon-auth user create`.'
-    />
-  )
+  redirect('/admin/users')
 }

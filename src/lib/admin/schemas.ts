@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { isStrongPassword } from '@/lib/admin/password-rules'
+import { APP_ROLES } from '@/lib/admin/roles'
 import { SLUG_RE } from '@/lib/admin/slug'
 
 /**
@@ -56,6 +57,30 @@ export const resetSchema = z
     message: 'Mật khẩu xác nhận không khớp.',
   })
 export type ResetInput = z.input<typeof resetSchema>
+
+// ---- members (settings) ----
+
+export const appRoleSchema = z.enum(APP_ROLES)
+
+export const createMemberSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Nhập họ tên.').max(100),
+    email,
+    password: z.string().refine(isStrongPassword, 'Mật khẩu chưa đạt đủ các điều kiện bên dưới.'),
+    confirm: z.string().min(1, 'Nhập lại mật khẩu.'),
+    role: appRoleSchema,
+  })
+  .refine((d) => d.password === d.confirm, {
+    path: ['confirm'],
+    message: 'Mật khẩu xác nhận không khớp.',
+  })
+export type CreateMemberInput = z.input<typeof createMemberSchema>
+
+export const setMemberRoleSchema = z.object({
+  userId: z.string().min(1),
+  role: appRoleSchema,
+})
+export type SetMemberRoleInput = z.input<typeof setMemberRoleSchema>
 
 // ---- profile editor (Figma 06) ----
 

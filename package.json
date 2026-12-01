@@ -48,6 +48,7 @@
     "lucide-react": "^0.562.0",
     "next": "^16.4.6",
     "next-intl": "^4.16.2",
+    "nextjs-toploader": "^3.9.17",
     "nuqs": "^2.10.3",
     "page-flip": "^2.0.7",
     "pdfjs-dist": "^6.5.438",

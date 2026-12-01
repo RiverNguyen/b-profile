@@ -8,7 +8,7 @@ import {
   HardDrive,
   LayoutDashboard,
   LogOut,
-  Settings,
+  Users,
 } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -16,6 +16,7 @@ import { usePathname } from 'next/navigation'
 
 import { setTheme, type Theme, useTheme } from '@/components/admin/admin-theme'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,9 +42,10 @@ import {
 } from '@/components/ui/sidebar'
 import { signOutAction } from '@/lib/admin/auth-actions'
 import { formatBytes, STORAGE_QUOTA_BYTES } from '@/lib/admin/profile'
+import { type AppRole, canManageMembers, ROLE_LABEL } from '@/lib/admin/roles'
 
 type Props = {
-  user: { name: string; email: string }
+  user: { name: string; email: string; role: AppRole }
   profileCount: number
   storageBytes: number
 }
@@ -63,6 +65,7 @@ const navButton =
 export function AppSidebar({ user, profileCount, storageBytes }: Props) {
   const pathname = usePathname()
   const theme = useTheme()
+  const showUsers = canManageMembers(user.role)
   const initials =
     (user.name || user.email)
       .split(/\s+/)
@@ -133,23 +136,25 @@ export function AppSidebar({ user, profileCount, storageBytes }: Props) {
             })}
           </SidebarMenu>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel className={groupLabel}>Hệ thống</SidebarGroupLabel>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.includes('/admin/settings')}
-                className={navButton}
-              >
-                <Link href='/admin/settings'>
-                  <Settings />
-                  Cài đặt
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
+        {showUsers && (
+          <SidebarGroup>
+            <SidebarGroupLabel className={groupLabel}>Hệ thống</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.includes('/admin/users')}
+                  className={navButton}
+                >
+                  <Link href='/admin/users'>
+                    <Users />
+                    Thành viên
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter>
@@ -184,7 +189,15 @@ export function AppSidebar({ user, profileCount, storageBytes }: Props) {
                     </AvatarFallback>
                   </Avatar>
                   <span className='grid flex-1 text-left leading-tight'>
-                    <span className='truncate font-medium'>{user.name || user.email}</span>
+                    <span className='flex items-center gap-1.5 truncate font-medium'>
+                      <span className='truncate'>{user.name || user.email}</span>
+                      <Badge
+                        variant='secondary'
+                        className='h-4 shrink-0 border-0 bg-white/15 px-1.5 text-[0.625rem] text-white'
+                      >
+                        {ROLE_LABEL[user.role]}
+                      </Badge>
+                    </span>
                     <span className='truncate text-[0.75rem] text-white/60'>{user.email}</span>
                   </span>
                   <EllipsisVertical className='ml-auto size-4' />

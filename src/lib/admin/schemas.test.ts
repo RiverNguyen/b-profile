@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { fieldErrors, loginSchema, profileSchema, readToc, resetSchema } from '@/lib/admin/schemas'
+import {
+  createMemberSchema,
+  fieldErrors,
+  loginSchema,
+  profileSchema,
+  readToc,
+  resetSchema,
+  setMemberRoleSchema,
+} from '@/lib/admin/schemas'
 
 const errs = (r: { success: boolean; error?: Parameters<typeof fieldErrors>[0] }) =>
   r.success ? {} : fieldErrors(r.error!)
@@ -26,6 +34,50 @@ describe('auth schemas', () => {
     expect(errs(resetSchema.safeParse({ ...base, confirm: 'Bateco@2025' }))).toEqual({
       confirm: 'Mật khẩu xác nhận không khớp.',
     })
+  })
+})
+
+describe('createMemberSchema', () => {
+  const base = {
+    name: 'An Nguyen',
+    email: '  An@Bateco.VN ',
+    password: 'Bateco@2026',
+    confirm: 'Bateco@2026',
+    role: 'editor' as const,
+  }
+
+  it('normalises email and accepts admin|editor', () => {
+    const ok = createMemberSchema.safeParse(base)
+    expect(ok.success && ok.data.email).toBe('an@bateco.vn')
+    expect(createMemberSchema.safeParse({ ...base, role: 'admin' }).success).toBe(true)
+  })
+
+  it('requires name, strong password, and a valid role', () => {
+    // zod skips .refine while object fields are still invalid, so confirm mismatch shows separately
+    expect(
+      Object.keys(
+        errs(
+          createMemberSchema.safeParse({
+            ...base,
+            name: ' ',
+            password: 'weak',
+            confirm: 'x',
+            role: 'viewer',
+          }),
+        ),
+      ),
+    ).toEqual(['name', 'password', 'role'])
+    expect(errs(createMemberSchema.safeParse({ ...base, confirm: 'Bateco@2025' }))).toEqual({
+      confirm: 'Mật khẩu xác nhận không khớp.',
+    })
+  })
+})
+
+describe('setMemberRoleSchema', () => {
+  it('accepts admin|editor with a user id', () => {
+    expect(setMemberRoleSchema.safeParse({ userId: 'u1', role: 'admin' }).success).toBe(true)
+    expect(setMemberRoleSchema.safeParse({ userId: '', role: 'editor' }).success).toBe(false)
+    expect(setMemberRoleSchema.safeParse({ userId: 'u1', role: 'viewer' }).success).toBe(false)
   })
 })
 

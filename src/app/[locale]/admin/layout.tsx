@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Be_Vietnam_Pro } from 'next/font/google'
+import NextTopLoader from 'nextjs-toploader'
 
 import { AdminTheme } from '@/components/admin/admin-theme'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -36,6 +37,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           html{font-size:16px}: the site scales rem with the viewport (1vw) for the reader; the admin is
           a tool UI drawn at 16px (Figma), and this <style> leaves with the admin on navigation. */}
       <AdminTheme />
+      <NextTopLoader
+        color='#0279c1'
+        height={2}
+        showSpinner={false}
+        crawl
+        speed={200}
+      />
       {/* on :root/body, not a wrapper: dialogs, menus and toasts portal to <body> */}
       <style>{TOKENS}</style>
       <div className={`${font.variable} min-h-dvh bg-background text-[0.875rem] text-foreground`}>

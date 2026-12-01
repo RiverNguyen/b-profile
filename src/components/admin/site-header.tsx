@@ -33,7 +33,8 @@ export function SiteHeader() {
       ['/admin/profiles', 'Hồ sơ'],
       ['/admin/files', 'Thư viện file'],
       ['/admin/stats', 'Thống kê'],
-      ['/admin/settings', 'Cài đặt'],
+      ['/admin/users', 'Thành viên'],
+      ['/admin/settings', 'Thành viên'],
     ].find(([prefix]) => pathname.includes(prefix))?.[1] ?? 'Tổng quan'
 
   return (
