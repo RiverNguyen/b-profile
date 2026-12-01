@@ -62,6 +62,8 @@
     "lockedBody": "Enter the password that came with the link to open it.",
     "passwordLabel": "Password",
     "unlock": "Open profile",
-    "wrongPassword": "Wrong password."
+    "wrongPassword": "Wrong password.",
+    "tooManyAttempts": "Too many wrong attempts. Try again in about {minutes} minutes.",
+    "tooManyAttemptsShort": "Too many wrong attempts. Please try again later."
   }
 }

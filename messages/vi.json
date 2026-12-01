@@ -62,6 +62,8 @@
     "lockedBody": "Nhập mật khẩu được gửi kèm link để mở hồ sơ.",
     "passwordLabel": "Mật khẩu",
     "unlock": "Mở hồ sơ",
-    "wrongPassword": "Mật khẩu không đúng."
+    "wrongPassword": "Mật khẩu không đúng.",
+    "tooManyAttempts": "Nhập sai quá nhiều lần. Thử lại sau khoảng {minutes} phút.",
+    "tooManyAttemptsShort": "Nhập sai quá nhiều lần. Vui lòng thử lại sau."
   }
 }
