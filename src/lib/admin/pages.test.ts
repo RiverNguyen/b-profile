@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { pageUrl, pagesPrefix } from './pages'
+import { pageUrl, pagesPrefix } from '@/lib/admin/pages'
 
 describe('pagesPrefix', () => {
   it('maps a stored PDF key to its page folder', () => {

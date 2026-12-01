@@ -1,9 +1,8 @@
 import { SWRConfig } from 'swr'
 
+import { LibraryView } from '@/app/[locale]/admin/(app)/files/library-view'
 import { libraryUrl, loadLibraryParams } from '@/lib/admin/search-params'
 import { listAssets } from '@/lib/server/library-list'
-
-import { LibraryView } from './library-view'
 
 export const metadata = { title: 'Thư viện file' }
 

@@ -1,10 +1,9 @@
 import { notFound } from 'next/navigation'
 
+import { ProfileEditor } from '@/app/[locale]/admin/(app)/profiles/[id]/profile-editor'
 import type { Status } from '@/lib/admin/profile'
 import { readToc } from '@/lib/admin/schemas'
 import { db } from '@/lib/server/db'
-
-import { ProfileEditor } from './profile-editor'
 
 export const metadata = { title: 'Chỉnh sửa hồ sơ' }
 

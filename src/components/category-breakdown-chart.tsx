@@ -483,15 +483,16 @@ function CategoryBreakdownChart({
   // The tooltip sits over the inspected part's middle, 8px above the short ticks (inside the meter's width).
   const tipPart = k !== null ? parts[k] : undefined
   const tipCategory = tipPart ? categories[tipPart.category] : undefined
+  const tipDate = tipCategory?.items?.length
+    ? `${tipCategory.label} · ${tipPart?.label}`
+    : (tipCategory?.label ?? '')
   const tooltip =
     tipPart && tipCategory
       ? {
-        date: tipCategory.items?.length
-          ? `${tipCategory.label} · ${tipPart.label}`
-          : tipCategory.label,
-        value: money(tipPart.amount),
-        share: `${fine(expenses > 0 ? (tipPart.amount / expenses) * 100 : 0)} ${ofLabel} ${expensesLabel.toLowerCase()}`,
-      }
+          date: tipDate,
+          value: money(tipPart.amount),
+          share: `${fine(expenses > 0 ? (tipPart.amount / expenses) * 100 : 0)} ${ofLabel} ${expensesLabel.toLowerCase()}`,
+        }
       : undefined
   const [sizerRef, sizer] = useChartSize<HTMLSpanElement>({ width: 150, height: 60 })
   const tipWidth = sizer.width + TIP_PADDING_X

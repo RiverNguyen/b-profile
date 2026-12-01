@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { detectDevice, detectSource } from './source'
+import { detectDevice, detectSource } from '@/lib/analytics/source'
 
 describe('detectSource', () => {
   it('prefers ?src= and validates it', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatSpread, getHalves, getSpread } from './spread'
+import { formatSpread, getHalves, getSpread } from '@/components/flipbook/spread'
 
 describe('getSpread', () => {
   it('shows the cover alone', () => {

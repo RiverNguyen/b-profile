@@ -2,7 +2,7 @@ import 'server-only'
 
 import { redirect } from 'next/navigation'
 
-import { auth } from './auth'
+import { auth } from '@/lib/server/auth'
 
 export type AdminUser = { id: string; name: string; email: string; image?: string | null }
 

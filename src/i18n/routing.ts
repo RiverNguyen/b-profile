@@ -7,10 +7,5 @@ export const routing = defineRouting({
   localeDetection: false,
   pathnames: {
     '/': '/',
-    '/flipbook': '/flipbook',
-    '/gioi-thieu': {
-      vi: '/gioi-thieu',
-      en: '/about',
-    },
   },
 })

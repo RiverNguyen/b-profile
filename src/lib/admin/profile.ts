@@ -8,7 +8,7 @@ export const STATUS_LABEL: Record<Status, string> = {
   HIDDEN: 'Ẩn',
 }
 
-export { SLUG_RE, slugify } from './slug'
+export { SLUG_RE, slugify } from '@/lib/admin/slug'
 
 export function publicPath(slug: string) {
   return `/p/${slug}`
@@ -37,7 +37,7 @@ export function formatBytes(bytes: number) {
   return fmt(bytes / 1024 ** 3, 'GB')
 }
 
-export { MAX_IMAGE_BYTES, MAX_PDF_BYTES } from './schemas'
+export { MAX_IMAGE_BYTES, MAX_PDF_BYTES } from '@/lib/admin/schemas'
 
 /**
  * Storage shown as "x / quota": the Cloudflare R2 free tier, 10 GB-month of Standard storage

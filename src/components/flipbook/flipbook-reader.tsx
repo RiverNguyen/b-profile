@@ -24,16 +24,6 @@ import type { PageFlip } from 'page-flip'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { TooltipProvider } from '@/components/ui/tooltip'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { cn } from '@/lib/utils'
-
-import {
   BookDecor,
   BookShadow,
   CtaButton,
@@ -50,9 +40,18 @@ import {
   Wordmark,
   glass,
   glassShadow,
-} from './reader-parts'
-import { formatSpread, getHalves, getSpread } from './spread'
-import { type OutlineItem, type PdfState, usePdf } from './use-pdf'
+} from '@/components/flipbook/reader-parts'
+import { formatSpread, getHalves, getSpread } from '@/components/flipbook/spread'
+import { type OutlineItem, type PdfState, usePdf } from '@/components/flipbook/use-pdf'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { cn } from '@/lib/utils'
 
 export type FlipbookContact = { phone?: string; email?: string; zalo?: string; website?: string }
 

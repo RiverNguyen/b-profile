@@ -10,6 +10,8 @@ import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
 import 'swiper/css/free-mode'
 
+import { getHalves, getSpread } from '@/components/flipbook/spread'
+import type { OutlineItem } from '@/components/flipbook/use-pdf'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -21,9 +23,6 @@ import {
 } from '@/components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-
-import { getHalves, getSpread } from './spread'
-import type { OutlineItem } from './use-pdf'
 
 export const ICON_STROKE = 1.5
 

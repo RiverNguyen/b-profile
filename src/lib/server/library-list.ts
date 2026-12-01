@@ -2,9 +2,8 @@ import 'server-only'
 
 import type { Prisma } from '@/generated/prisma/client'
 import type { LibraryParams, LibSort } from '@/lib/admin/search-params'
-
-import { db } from './db'
-import { EMPTY_USAGE, getStorageUsage } from './storage-usage'
+import { db } from '@/lib/server/db'
+import { EMPTY_USAGE, getStorageUsage } from '@/lib/server/storage-usage'
 
 const SORTS = {
   new: { createdAt: 'desc' },

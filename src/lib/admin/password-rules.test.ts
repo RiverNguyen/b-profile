@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isStrongPassword, PASSWORD_RULES } from './password-rules'
+import { isStrongPassword, PASSWORD_RULES } from '@/lib/admin/password-rules'
 
 const failing = (p: string) => PASSWORD_RULES.filter((r) => !r.test(p)).map((r) => r.id)
 

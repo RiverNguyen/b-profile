@@ -84,7 +84,16 @@ const eslintConfig = [
       'comma-dangle': ['error', 'always-multiline'],
       'object-curly-spacing': ['error', 'always'],
       'array-bracket-spacing': ['error', 'never'],
-      indent: ['error', 2, { SwitchCase: 1 }],
+      // indentation is prettier's job: this rule fought it on multi-line ternaries
+      // always import through the @/ alias (tsconfig paths), never ./ or ../
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['./*', '../*'], message: 'Dùng alias @/… thay cho đường dẫn tương đối.' },
+          ],
+        },
+      ],
       'max-len': [
         'error',
         {

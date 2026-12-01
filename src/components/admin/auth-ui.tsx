@@ -1,9 +1,8 @@
+import { PasswordInput } from '@/components/admin/password-input'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
-
-import { PasswordInput } from './password-input'
 
 /**
  * Login / forgot password controls (brand navy #1f3864). One height for inputs and buttons,

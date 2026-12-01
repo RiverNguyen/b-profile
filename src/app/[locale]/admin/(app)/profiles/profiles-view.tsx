@@ -273,7 +273,7 @@ export function ProfilesView() {
               asChild
             >
               <Link
-                href='/flipbook'
+                href='/'
                 target='_blank'
               >
                 <Eye />

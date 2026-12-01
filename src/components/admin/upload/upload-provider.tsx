@@ -15,6 +15,13 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
+import {
+  inspectPdf,
+  PdfPasswordError,
+  uploadCover,
+  uploadObject,
+  uploadPages,
+} from '@/components/admin/upload/inspect-pdf'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -30,8 +37,6 @@ import { revalidateAdmin } from '@/lib/admin/fetcher'
 import { formatBytes, MAX_PDF_BYTES } from '@/lib/admin/profile'
 import { createProfileAction } from '@/lib/admin/profile-actions'
 import { cn } from '@/lib/utils'
-
-import { inspectPdf, PdfPasswordError, uploadCover, uploadObject, uploadPages } from './inspect-pdf'
 
 type Step = 'queued' | 'reading' | 'uploading' | 'creating' | 'done' | 'error'
 type Item = {

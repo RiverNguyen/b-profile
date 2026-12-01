@@ -4,7 +4,7 @@ import { ChartColumn, FileText, Folder, LayoutDashboard, Upload } from 'lucide-r
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { useUpload } from './upload/upload-provider'
+import { useUpload } from '@/components/admin/upload/upload-provider'
 
 const TABS = [
   { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard, exact: true },

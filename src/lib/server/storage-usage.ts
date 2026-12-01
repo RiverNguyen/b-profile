@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { files } from './storage'
+import { files } from '@/lib/server/storage'
 
 export type Usage = { bytes: number; count: number }
 export type StorageUsage = {

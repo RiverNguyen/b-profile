@@ -3,8 +3,7 @@ import 'server-only'
 import type { Prisma } from '@/generated/prisma/client'
 import type { Status } from '@/lib/admin/profile'
 import { defaultDir, type ProfilesParams, type Tab } from '@/lib/admin/search-params'
-
-import { db } from './db'
+import { db } from '@/lib/server/db'
 
 const TAB_STATUS: Record<Tab, Status | undefined> = {
   all: undefined,

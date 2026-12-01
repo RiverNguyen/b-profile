@@ -14,6 +14,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+import { setTheme, type Theme, useTheme } from '@/components/admin/admin-theme'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -40,8 +41,6 @@ import {
 } from '@/components/ui/sidebar'
 import { signOutAction } from '@/lib/admin/auth-actions'
 import { formatBytes, STORAGE_QUOTA_BYTES } from '@/lib/admin/profile'
-
-import { setTheme, type Theme, useTheme } from './admin-theme'
 
 type Props = {
   user: { name: string; email: string }

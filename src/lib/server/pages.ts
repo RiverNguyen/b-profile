@@ -1,8 +1,7 @@
 import 'server-only'
 
 import { type PageManifest, pagesPrefix } from '@/lib/admin/pages'
-
-import { files } from './storage'
+import { files } from '@/lib/server/storage'
 
 /** The page images of a stored PDF, or null when none were made (the reader then uses the PDF). */
 export async function getPageManifest(pdfKey: string): Promise<PageManifest | null> {

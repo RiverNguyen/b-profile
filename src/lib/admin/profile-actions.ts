@@ -4,21 +4,20 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 import { Prisma } from '@/generated/prisma/client'
-import { db } from '@/lib/server/db'
-import { deletePages } from '@/lib/server/pages'
-import { hashProfilePassword } from '@/lib/server/profile-password'
-import { assertAdmin } from '@/lib/server/session'
-import { files } from '@/lib/server/storage'
-import { invalidateStorageUsage } from '@/lib/server/storage-usage'
-
-import { SLUG_RE, slugify, type Status } from './profile'
+import { SLUG_RE, slugify, type Status } from '@/lib/admin/profile'
 import {
   fieldErrors,
   imageKeySchema,
   pdfFileSchema,
   type ProfileInput,
   profileSchema,
-} from './schemas'
+} from '@/lib/admin/schemas'
+import { db } from '@/lib/server/db'
+import { deletePages } from '@/lib/server/pages'
+import { hashProfilePassword } from '@/lib/server/profile-password'
+import { assertAdmin } from '@/lib/server/session'
+import { files } from '@/lib/server/storage'
+import { invalidateStorageUsage } from '@/lib/server/storage-usage'
 
 const pdfFile = pdfFileSchema
 const imageKey = imageKeySchema

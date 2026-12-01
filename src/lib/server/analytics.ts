@@ -2,9 +2,8 @@ import 'server-only'
 
 import { Prisma } from '@/generated/prisma/client'
 import { RANGES, type RangeDays } from '@/lib/admin/ranges'
-
-import { db } from './db'
-import { EMPTY_USAGE, getStorageUsage } from './storage-usage'
+import { db } from '@/lib/server/db'
+import { EMPTY_USAGE, getStorageUsage } from '@/lib/server/storage-usage'
 
 export { RANGES, type RangeDays }
 export const parseRange = (v?: string): RangeDays =>

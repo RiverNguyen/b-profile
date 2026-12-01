@@ -1,11 +1,10 @@
 import { SWRConfig } from 'swr'
 
+import { OverviewView } from '@/app/[locale]/admin/(app)/overview-view'
 import type { Json } from '@/lib/admin/fetcher'
 import { loadOverviewParams, overviewUrl } from '@/lib/admin/search-params'
 import { getOverview } from '@/lib/server/analytics'
 import { requireAdmin } from '@/lib/server/session'
-
-import { OverviewView } from './overview-view'
 
 export const metadata = { title: 'Tổng quan' }
 

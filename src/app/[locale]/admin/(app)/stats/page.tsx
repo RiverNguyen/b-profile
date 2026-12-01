@@ -1,11 +1,10 @@
 import { ChartColumn } from 'lucide-react'
 import { SWRConfig } from 'swr'
 
+import { StatsView } from '@/app/[locale]/admin/(app)/stats/stats-view'
 import { loadStatsParams, statsUrl } from '@/lib/admin/search-params'
 import { getProfileStats } from '@/lib/server/analytics'
 import { db } from '@/lib/server/db'
-
-import { StatsView } from './stats-view'
 
 export const metadata = { title: 'Thống kê' }
 

@@ -4,13 +4,12 @@ import { ChevronRight, Moon, Search, Sun, Upload } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
+import { setTheme, useTheme } from '@/components/admin/admin-theme'
+import { useUpload } from '@/components/admin/upload/upload-provider'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
-
-import { setTheme, useTheme } from './admin-theme'
-import { useUpload } from './upload/upload-provider'
 
 export function SiteHeader() {
   const { open } = useUpload()

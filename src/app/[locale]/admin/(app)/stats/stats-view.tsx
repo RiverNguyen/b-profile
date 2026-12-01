@@ -19,6 +19,8 @@ import Link from 'next/link'
 import { useQueryState } from 'nuqs'
 import useSWR from 'swr'
 
+import { DeviceDonut } from '@/app/[locale]/admin/(app)/stats/device-donut'
+import { ProfilePicker } from '@/app/[locale]/admin/(app)/stats/profile-picker'
 import { RangeSelect } from '@/components/admin/range-select'
 import { nf, pct, StatCard } from '@/components/admin/stat-card'
 import { ViewsChart, ViewsLegend } from '@/components/admin/views-chart'
@@ -45,9 +47,6 @@ import { assetUrl, displayUrl } from '@/lib/admin/profile'
 import { rangeParser, statsUrl } from '@/lib/admin/search-params'
 import type { ProfileStats } from '@/lib/server/analytics'
 import { cn } from '@/lib/utils'
-
-import { DeviceDonut } from './device-donut'
-import { ProfilePicker } from './profile-picker'
 
 const SOURCE: Record<string, { label: string; icon: React.ElementType }> = {
   qr: { label: 'Mã QR (in ấn)', icon: QrCode },

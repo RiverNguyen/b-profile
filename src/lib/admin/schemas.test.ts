@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { fieldErrors, loginSchema, profileSchema, readToc, resetSchema } from './schemas'
+import { fieldErrors, loginSchema, profileSchema, readToc, resetSchema } from '@/lib/admin/schemas'
 
 const errs = (r: { success: boolean; error?: Parameters<typeof fieldErrors>[0] }) =>
   r.success ? {} : fieldErrors(r.error!)

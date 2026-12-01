@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { isStrongPassword } from './password-rules'
-import { SLUG_RE } from './slug'
+import { isStrongPassword } from '@/lib/admin/password-rules'
+import { SLUG_RE } from '@/lib/admin/slug'
 
 /**
  * One set of rules for both sides: react-hook-form validates with these in the browser

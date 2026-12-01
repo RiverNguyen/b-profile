@@ -34,6 +34,7 @@ import QRCode from 'qrcode'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { type FieldPath, type PathValue, useFieldArray, useForm, useWatch } from 'react-hook-form'
 
+import { StatusBadge } from '@/app/[locale]/admin/(app)/profiles/profiles-view'
 import { Panel } from '@/components/admin/panel'
 import { PasswordInput } from '@/components/admin/password-input'
 import {
@@ -70,8 +71,6 @@ import {
 import { checkSlugAction, updateProfileAction } from '@/lib/admin/profile-actions'
 import { type ProfileInput, profileSchema, type TocEntry } from '@/lib/admin/schemas'
 import { cn } from '@/lib/utils'
-
-import { StatusBadge } from '../profiles-view'
 
 export type EditorProfile = {
   id: string

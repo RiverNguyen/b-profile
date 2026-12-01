@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
 import { cache } from 'react'
 
+import { PasswordGate } from '@/app/[locale]/p/[slug]/password-gate'
+import { TrackedReader } from '@/app/[locale]/p/[slug]/tracked-reader'
 import { ReaderFonts } from '@/components/flipbook/reader-fonts'
 import { pageUrl } from '@/lib/admin/pages'
 import { assetUrl } from '@/lib/admin/profile'
@@ -10,9 +12,6 @@ import { readToc } from '@/lib/admin/schemas'
 import { db } from '@/lib/server/db'
 import { getPageManifest } from '@/lib/server/pages'
 import { canReadProfile } from '@/lib/server/profile-access'
-
-import { PasswordGate } from './password-gate'
-import { TrackedReader } from './tracked-reader'
 
 // per-request: reads the session cookie (never prerender a signed-out snapshot)
 export const dynamic = 'force-dynamic'

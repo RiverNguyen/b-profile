@@ -3,12 +3,10 @@ import type { MetadataRoute } from 'next'
 import { env } from '@/configs/env'
 import { routing } from '@/i18n/routing'
 
-const STATIC_PATHS = ['', '/gioi-thieu'] as const
+// shortcut: the home page only; published profiles could be listed here if they should be indexed
+const STATIC_PATHS = [''] as const
 
 function localizedPath(locale: string, path: string) {
-  if (path === '/gioi-thieu' && locale === 'en') {
-    return '/en/about'
-  }
   if (locale === routing.defaultLocale) {
     return path || '/'
   }

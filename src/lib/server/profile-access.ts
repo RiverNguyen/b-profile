@@ -3,9 +3,8 @@ import 'server-only'
 import { cookies } from 'next/headers'
 
 import type { Profile } from '@/generated/prisma/client'
-
-import { unlockCookie, unlockToken } from './profile-password'
-import { getAdmin } from './session'
+import { unlockCookie, unlockToken } from '@/lib/server/profile-password'
+import { getAdmin } from '@/lib/server/session'
 
 /** Public may read a published profile (after its password, if any); admins read everything. */
 export async function canReadProfile(profile: Pick<Profile, 'id' | 'status' | 'passwordHash'>) {

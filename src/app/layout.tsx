@@ -6,20 +6,20 @@ import { env } from '@/configs/env'
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_DOMAIN),
   title: {
-    default: 'Next.js 16 Template Docs',
-    template: '%s · Next.js 16 Template',
+    default: 'Bateco · Hồ sơ năng lực',
+    template: '%s · Bateco',
   },
-  description: 'Source overview and how this Next.js 16 template works.',
+  description: 'Xem hồ sơ năng lực, catalogue của Bateco dạng sách lật trên mọi thiết bị.',
   openGraph: {
     type: 'website',
-    siteName: 'Next.js 16 Template',
-    title: 'Next.js 16 Template Docs',
-    description: 'Source overview and how this Next.js 16 template works.',
+    siteName: 'Bateco',
+    title: 'Bateco · Hồ sơ năng lực',
+    description: 'Xem hồ sơ năng lực, catalogue của Bateco dạng sách lật trên mọi thiết bị.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Next.js 16 Template Docs',
-    description: 'Source overview and how this Next.js 16 template works.',
+    title: 'Bateco · Hồ sơ năng lực',
+    description: 'Xem hồ sơ năng lực, catalogue của Bateco dạng sách lật trên mọi thiết bị.',
   },
 }
 

@@ -1,9 +1,8 @@
 import { SWRConfig } from 'swr'
 
+import { ProfilesView } from '@/app/[locale]/admin/(app)/profiles/profiles-view'
 import { loadProfilesParams, profilesUrl } from '@/lib/admin/search-params'
 import { listProfiles } from '@/lib/server/profiles-list'
-
-import { ProfilesView } from './profiles-view'
 
 export const metadata = { title: 'Hồ sơ' }
 

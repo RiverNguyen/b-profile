@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { slugify, SLUG_RE } from './slug'
+import { slugify, SLUG_RE } from '@/lib/admin/slug'
 
 describe('slugify', () => {
   it('folds Vietnamese marks and đ', () => {

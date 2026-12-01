@@ -2,8 +2,6 @@
 
 import { redirect } from 'next/navigation'
 
-import { auth } from '@/lib/server/auth'
-
 import {
   type FieldErrors,
   fieldErrors,
@@ -13,7 +11,8 @@ import {
   resetSchema,
   type SendCodeInput,
   sendCodeSchema,
-} from './schemas'
+} from '@/lib/admin/schemas'
+import { auth } from '@/lib/server/auth'
 
 export type ActionResult =
   | { ok: true; email?: string; sentAt?: number }

@@ -1,4 +1,4 @@
-import { LoginForm } from './login-form'
+import { LoginForm } from '@/app/[locale]/admin/(auth)/login/login-form'
 
 export const metadata = { title: 'Đăng nhập' }
 
