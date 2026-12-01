@@ -8,7 +8,9 @@ import {
   Download,
   Ellipsis,
   FileUp,
+  BookOpen,
   LayoutGrid,
+  RectangleVertical,
   Mail,
   Maximize,
   MessageCircle,
@@ -20,7 +22,6 @@ import {
   ZoomOut,
 } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
-import type { PageFlip } from 'page-flip'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import {
@@ -41,6 +42,7 @@ import {
   glass,
   glassShadow,
 } from '@/components/flipbook/reader-parts'
+import { createSlideEngine, type Engine } from '@/components/flipbook/slide-engine'
 import { formatSpread, getHalves, getSpread } from '@/components/flipbook/spread'
 import { type OutlineItem, type PdfState, usePdf } from '@/components/flipbook/use-pdf'
 import {
@@ -140,7 +142,9 @@ export function FlipbookReader({
   const mobile = useIsMobile()
   const ratio = ready ? pdf.ratio : 1 / Math.SQRT2
   // One page at a time on phones only; landscape PDFs also open as two-page spreads (owner's call).
-  const portrait = mobile
+  // one page at a time: always on phones, by choice on desktop (toolbar toggle)
+  const [singlePage, setSinglePage] = useState(false)
+  const portrait = mobile || singlePage
   const [index, setIndex] = useState(0)
   const indexRef = useRef(0)
   const [flipping, setFlipping] = useState(false)
@@ -216,15 +220,14 @@ export function FlipbookReader({
     [lead, total],
   )
   const hostRef = useRef<HTMLDivElement>(null)
-  const flipRef = useRef<PageFlip | null>(null)
+  const flipRef = useRef<Engine | null>(null)
   useEffect(() => {
     const host = hostRef.current
     if (!host || !ready || pageW <= 0 || pageH <= 0) return
-    let flip: PageFlip | undefined
+    let flip: Engine | undefined
     let cancelled = false
 
     ;(async () => {
-      const { PageFlip } = await import('page-flip')
       const imgs = pdf.pages.map((url, i) => {
         const img = document.createElement('img')
         img.src = url
@@ -268,7 +271,35 @@ export function FlipbookReader({
         if (blanks[1]) items.push(blanks[1])
       }
       host.append(book)
-      flip = new PageFlip(book, {
+      if (portrait) {
+        // one page: slide instead of curling a lone page over itself
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+        const engine = createSlideEngine(
+          book,
+          items,
+          indexRef.current,
+          {
+            flip: (page) => {
+              indexRef.current = page
+              setIndex(page)
+            },
+            state: (state) => {
+              setFlipping(state !== 'read')
+              setTurning(state === 'flipping')
+              setMoving(state === 'flipping')
+              if (state === 'read') setSettled(indexRef.current)
+            },
+          },
+          reduced,
+        )
+        flip = engine
+        flipRef.current = engine
+        setSettled(indexRef.current)
+        setBuilt(true)
+        return
+      }
+      const { PageFlip } = await import('page-flip')
+      const pageFlip = new PageFlip(book, {
         width: pageW,
         height: pageH,
         size: 'fixed',
@@ -279,24 +310,25 @@ export function FlipbookReader({
         flippingTime: 800,
         mobileScrollSupport: false,
       })
-      flip.loadFromHTML(items)
+      flip = pageFlip
+      pageFlip.loadFromHTML(items)
       // The first/last page is "hard" by default (3D rotate that balloons on big pages).
       // A PDF cover is just paper: curl it like every other page.
-      for (const p of flip.getPageCollection().getPages()) p.setDensity('soft')
+      for (const p of pageFlip.getPageCollection().getPages()) p.setDensity('soft')
       setSettled(indexRef.current)
-      flip.on('flip', (e) => {
+      pageFlip.on('flip', (e) => {
         indexRef.current = fromEngine(e.data as number)
         setIndex(indexRef.current)
       })
       // Any motion (incl. the hover corner curl) hides the overlays: they'd sit on top of moving paper.
-      flip.on('changeState', (e) => {
+      pageFlip.on('changeState', (e) => {
         setFlipping(e.data !== 'read')
         for (const b of blanks) b.classList.toggle('bg-reader-canvas', e.data !== 'read')
         setTurning(e.data === 'flipping')
         setMoving(e.data === 'flipping' || e.data === 'user_fold')
-        if (e.data === 'read') setSettled(fromEngine(flip?.getCurrentPageIndex() ?? 0))
+        if (e.data === 'read') setSettled(fromEngine(pageFlip.getCurrentPageIndex()))
       })
-      flipRef.current = flip
+      flipRef.current = pageFlip
       setBuilt(true)
     })()
 
@@ -802,6 +834,18 @@ export function FlipbookReader({
               onClick={() => setThumbsOpen((o) => !o)}
             >
               <LayoutGrid strokeWidth={ICON_STROKE} />
+            </ToolButton>
+            {/* the icon shows the view it switches to */}
+            <ToolButton
+              aria-label={t(singlePage ? 'doublePage' : 'singlePage')}
+              disabled={!shown}
+              onClick={() => setSinglePage((v) => !v)}
+            >
+              {singlePage ? (
+                <BookOpen strokeWidth={ICON_STROKE} />
+              ) : (
+                <RectangleVertical strokeWidth={ICON_STROKE} />
+              )}
             </ToolButton>
             <ToolDivider />
             <ToolButton

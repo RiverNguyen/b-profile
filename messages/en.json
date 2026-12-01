@@ -23,6 +23,8 @@
     "tocSubtitle": "{count} pages",
     "tocEmpty": "This document has no table of contents.",
     "thumbnails": "Thumbnails",
+    "singlePage": "Single page",
+    "doublePage": "Two-page spread",
     "thumbsPrev": "Scroll left",
     "thumbsNext": "Scroll right",
     "prev": "Previous page",
