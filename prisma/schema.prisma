@@ -1,0 +1,138 @@
+// Neon Postgres via Prisma. Auth users/sessions live in the `neon_auth` schema (Neon Auth,
+// managed Better Auth) and are not modelled here: rows keep the author's id/name as plain text.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProfileStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+}
+
+model Profile {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  description String        @default("")
+  language    String        @default("vi")
+  status      ProfileStatus @default(DRAFT)
+
+  // object keys in the `uploads` bucket (never public URLs: served through /api/files)
+  pdfKey    String
+  pdfName   String
+  pdfSize   Int
+  pageCount Int     @default(0)
+  coverKey  String?
+  logoKey   String?
+
+  // shown in the viewer's "Liên hệ" menu; empty = hidden
+  phone   String @default("")
+  email   String @default("")
+  zalo    String @default("")
+  website String @default("")
+  address String @default("")
+
+  allowDownload Boolean @default(false)
+  allowIndexing Boolean @default(false)
+  passwordHash  String?
+
+  /// hand-written "Mục lục": [{ page (1-based), title }]; null/empty = the PDF's own (bookmarks/headings)
+  toc Json?
+
+  /** sessions started (kept on the row so the list can sort by it) */
+  viewCount Int @default(0)
+
+  createdById   String
+  updatedByName String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions ViewSession[]
+  events   ViewerEvent[]
+
+  @@index([status, updatedAt])
+}
+
+/** One opening of a profile in the viewer (started from the browser, so no-JS bots don't count). */
+model ViewSession {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /** random id in a first-party cookie: "unique viewers"; no IP is stored (Nghị định 13/2023) */
+  visitorId   String
+  device      String // desktop | mobile | tablet
+  source      String // qr | zalo | email | facebook | google | direct | other
+  startedAt   DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  durationSec Int      @default(0)
+  maxPage     Int      @default(1)
+
+  pages  PageStat[]
+  events ViewerEvent[]
+
+  @@index([profileId, startedAt])
+  @@index([startedAt])
+}
+
+/** Seconds spent on one page (1-based) during a session. */
+model PageStat {
+  sessionId String
+  session   ViewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  page      Int
+  seconds   Int         @default(0)
+  views     Int         @default(1)
+
+  @@id([sessionId, page])
+}
+
+/** Viewer actions: contact (detail = phone|email|zalo|website), share, download. */
+model ViewerEvent {
+  id        String       @id @default(cuid())
+  profileId String
+  profile   Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  sessionId String?
+  session   ViewSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  type      String
+  detail    String       @default("")
+  createdAt DateTime     @default(now())
+
+  @@index([profileId, createdAt])
+  @@index([createdAt, type])
+}
+
+/** Thư viện file (Figma 07): folders are flat, one level. */
+model Folder {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  assets    Asset[]
+}
+
+/** Every object in the `uploads` bucket the admin knows about (PDFs, covers, logos). */
+model Asset {
+  id             String    @id @default(cuid())
+  key            String    @unique
+  name           String
+  kind           String // pdf | image
+  mime           String
+  size           Int
+  pageCount      Int?
+  width          Int?
+  height         Int?
+  folderId       String?
+  folder         Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  uploadedByName String    @default("")
+  /** in the trash since; purged by hand ("Xóa vĩnh viễn") */
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([deletedAt, createdAt])
+  @@index([folderId])
+}

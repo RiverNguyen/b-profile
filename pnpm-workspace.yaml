@@ -1,0 +1,25 @@
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  '@parcel/watcher': true
+  '@swc/core': true
+  sharp: true
+  unrs-resolver: true
+  esbuild: true
+
+# Force patched transitive versions for known CVEs (pnpm v12 reads this here, not package.json)
+overrides:
+  baseline-browser-mapping: '>=2.11.0'
+  brace-expansion@1: 1.1.22
+  brace-expansion@5: 5.1.0
+  browserslist: '>=4.28.7'
+  fast-uri: '>=3.1.9'
+  ip-address: '>=10.5.1'
+  js-yaml@4: 4.3.2
+  minimatch@>=7: '>=11.0.1'
+  nanoid@^3: '>=3.3.16'
+  postcss: '>=8.5.23'
+  source-map-js: '>=1.2.2'
+  systeminformation: '>=5.33.14'
+  undici: '>=7.29.1'
+  zod@4: 4.6.7
