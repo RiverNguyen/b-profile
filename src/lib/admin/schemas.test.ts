@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  changePasswordSchema,
   createMemberSchema,
   fieldErrors,
   loginSchema,
@@ -8,6 +9,7 @@ import {
   readToc,
   resetSchema,
   setMemberRoleSchema,
+  updateProfileSchema,
 } from '@/lib/admin/schemas'
 
 const errs = (r: { success: boolean; error?: Parameters<typeof fieldErrors>[0] }) =>
@@ -32,6 +34,45 @@ describe('auth schemas', () => {
       ),
     ).toEqual(['otp', 'password', 'confirm'])
     expect(errs(resetSchema.safeParse({ ...base, confirm: 'Bateco@2025' }))).toEqual({
+      confirm: 'Mật khẩu xác nhận không khớp.',
+    })
+  })
+})
+
+describe('updateProfileSchema', () => {
+  it('requires a non-empty name', () => {
+    expect(updateProfileSchema.safeParse({ name: ' Giang ' }).success).toBe(true)
+    expect(updateProfileSchema.safeParse({ name: ' Giang ' }).data?.name).toBe('Giang')
+    expect(errs(updateProfileSchema.safeParse({ name: '  ' }))).toEqual({
+      name: 'Nhập họ tên.',
+    })
+  })
+})
+
+describe('changePasswordSchema', () => {
+  const base = {
+    currentPassword: 'OldPass@1',
+    password: 'Bateco@2026',
+    confirm: 'Bateco@2026',
+  }
+
+  it('accepts a strong new password that matches confirm', () => {
+    expect(changePasswordSchema.safeParse(base).success).toBe(true)
+  })
+
+  it('requires current password and matching confirm', () => {
+    expect(
+      Object.keys(
+        errs(
+          changePasswordSchema.safeParse({
+            currentPassword: '',
+            password: 'weak',
+            confirm: 'x',
+          }),
+        ),
+      ),
+    ).toEqual(['currentPassword', 'password', 'confirm'])
+    expect(errs(changePasswordSchema.safeParse({ ...base, confirm: 'Bateco@2025' }))).toEqual({
       confirm: 'Mật khẩu xác nhận không khớp.',
     })
   })

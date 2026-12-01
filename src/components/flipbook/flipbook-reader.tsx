@@ -486,6 +486,8 @@ export function FlipbookReader({
   // Slides back to center as soon as a turn starts, so the turning page never leaves the screen.
   const halves = getHalves(settled, total, portrait)
   const shift = turning || halves.left === halves.right ? 0 : halves.right ? -pageW / 2 : pageW / 2
+  // the arrows follow the visible page in, instead of waiting by the empty half of the spread
+  const hug = Math.abs(shift) * zoom
 
   const hideable = cn(
     'transition-opacity duration-300',
@@ -496,7 +498,8 @@ export function FlipbookReader({
     <TooltipProvider delayDuration={400}>
       <div
         className={cn(
-          'fixed inset-0 overflow-hidden bg-reader-canvas bg-[radial-gradient(ellipse_110%_85%_at_50%_45%,transparent_50%,rgba(31,56,100,0.09))] font-(family-name:--font-reader) text-reader-ink select-none',
+          // a soft light behind the book, falling off into a navy-tinted edge
+          'fixed inset-0 overflow-hidden bg-reader-canvas bg-[radial-gradient(60%_55%_at_50%_46%,rgba(255,255,255,0.95),rgba(255,255,255,0)_70%),radial-gradient(ellipse_110%_90%_at_50%_45%,transparent_45%,rgba(31,56,100,0.14))] font-(family-name:--font-reader) text-reader-ink select-none',
           className,
         )}
         onDragEnter={(e) => allowUpload && hasFile(e) && setDragging(true)}
@@ -521,9 +524,14 @@ export function FlipbookReader({
             aria-hidden
             className='h-5 w-px shrink-0 bg-reader-ink/12 xsm:hidden'
           />
-          <h1 className='min-w-0 truncate text-[0.9375rem] leading-5 font-medium tracking-[-0.009375rem] xsm:flex-1 xsm:text-[1.0625rem] xsm:leading-[1.375rem] xsm:tracking-[-0.010625rem]'>
+          <h1 className='min-w-0 truncate text-[0.9375rem] leading-5 font-semibold tracking-[-0.009375rem] xsm:flex-1 xsm:text-[1.0625rem] xsm:leading-[1.375rem] xsm:tracking-[-0.010625rem]'>
             {title}
           </h1>
+          {shown && (
+            <span className='shrink-0 text-[0.8125rem] text-reader-muted tabular-nums xsm:hidden'>
+              {t('tocSubtitle', { count: total })}
+            </span>
+          )}
           <span className='flex-1 xsm:hidden' />
           <p
             aria-live='polite'
@@ -532,134 +540,143 @@ export function FlipbookReader({
             {shown ? t('pageMeta', { label }) : t('loadingMeta')}
           </p>
 
-          {allowUpload && (
-            <>
-              <OutlineButton
-                className={cn('bg-transparent ring-0 hover:bg-reader-ink/6', mobileIcon)}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <FileUp strokeWidth={ICON_STROKE} />
-                <span className='xsm:sr-only'>{t('upload')}</span>
-              </OutlineButton>
-              <input
-                ref={fileInputRef}
-                type='file'
-                accept='application/pdf,.pdf'
-                className='sr-only'
-                tabIndex={-1}
-                aria-hidden
-                onChange={(e) => {
-                  openFile(e.target.files?.[0])
-                  e.target.value = '' // allow picking the same file again
-                }}
-              />
-            </>
-          )}
-          <OutlineButton
-            className={mobileIcon}
-            onClick={share}
+          {/* header actions sit in one glass tray, like the bottom toolbar (plain icons on phones) */}
+          <div
+            className={cn(
+              'flex shrink-0 items-center gap-1 rounded-full bg-white/88 p-1.5 xsm:contents',
+              glass,
+              glassShadow,
+            )}
           >
-            <Share2 strokeWidth={ICON_STROKE} />
-            <span className='xsm:sr-only'>{t('share')}</span>
-          </OutlineButton>
+            {allowUpload && (
+              <>
+                <OutlineButton
+                  className={cn('bg-transparent ring-0 hover:bg-reader-ink/6', mobileIcon)}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <FileUp strokeWidth={ICON_STROKE} />
+                  <span className='xsm:sr-only'>{t('upload')}</span>
+                </OutlineButton>
+                <input
+                  ref={fileInputRef}
+                  type='file'
+                  accept='application/pdf,.pdf'
+                  className='sr-only'
+                  tabIndex={-1}
+                  aria-hidden
+                  onChange={(e) => {
+                    openFile(e.target.files?.[0])
+                    e.target.value = '' // allow picking the same file again
+                  }}
+                />
+              </>
+            )}
+            <OutlineButton
+              className={cn('bg-transparent ring-0 hover:bg-reader-ink/6', mobileIcon)}
+              onClick={share}
+            >
+              <Share2 strokeWidth={ICON_STROKE} />
+              <span className='xsm:sr-only'>{t('share')}</span>
+            </OutlineButton>
 
-          {hasContact && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <CtaButton className={mobileIcon}>
-                  <Phone strokeWidth={ICON_STROKE} />
-                  <span className='xsm:sr-only'>{t('contact')}</span>
-                </CtaButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align='end'
-                sideOffset={8}
-                className='w-72 rounded-2xl p-1.5'
-              >
-                <p className='px-2.5 pt-1.5 pb-2 text-[0.75rem] font-medium text-reader-muted'>
-                  {t('contactTitle')}
-                </p>
-                {(
-                  [
-                    contact?.phone && {
-                      type: 'phone',
-                      href: `tel:${contact.phone.replace(/\s/g, '')}`,
-                      icon: Phone,
-                      tint: 'bg-emerald-500/12 text-emerald-700',
-                      label: t('phoneLabel'),
-                      value: contact.phone,
-                    },
-                    contact?.email && {
-                      type: 'email',
-                      href: `mailto:${contact.email}`,
-                      icon: Mail,
-                      tint: 'bg-sky-500/12 text-sky-700',
-                      label: t('emailLabel'),
-                      value: contact.email,
-                    },
-                    zaloHref && {
-                      type: 'zalo',
-                      href: zaloHref,
-                      icon: MessageCircle,
-                      tint: 'bg-[#0068ff]/12 text-[#0068ff]',
-                      label: 'Zalo',
-                      value: contact?.zalo?.replace(/^https?:\/\//, '') ?? t('zalo'),
-                      external: true,
-                    },
-                    contact?.website && {
-                      type: 'website',
-                      href: contact.website,
-                      icon: Globe,
-                      tint: 'bg-reader-accent/10 text-reader-accent',
-                      label: t('website'),
-                      value: contact.website.replace(/^https?:\/\//, '').replace(/\/$/, ''),
-                      external: true,
-                    },
-                  ].filter(Boolean) as {
-                    type: string
-                    href: string
-                    icon: typeof Phone
-                    tint: string
-                    label: string
-                    value: string
-                    external?: boolean
-                  }[]
-                ).map((c) => (
-                  <DropdownMenuItem
-                    key={c.type}
-                    asChild
-                    className='gap-3 rounded-xl px-2.5 py-2'
-                  >
-                    <a
-                      href={c.href}
-                      onClick={() => onAction?.('contact', c.type)}
-                      {...(c.external && { target: '_blank', rel: 'noreferrer' })}
+            {hasContact && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <CtaButton className={cn('shadow-none', mobileIcon)}>
+                    <Phone strokeWidth={ICON_STROKE} />
+                    <span className='xsm:sr-only'>{t('contact')}</span>
+                  </CtaButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align='end'
+                  sideOffset={8}
+                  className='w-72 rounded-2xl p-1.5'
+                >
+                  <p className='px-2.5 pt-1.5 pb-2 text-[0.75rem] font-medium text-reader-muted'>
+                    {t('contactTitle')}
+                  </p>
+                  {(
+                    [
+                      contact?.phone && {
+                        type: 'phone',
+                        href: `tel:${contact.phone.replace(/\s/g, '')}`,
+                        icon: Phone,
+                        tint: 'bg-emerald-500/12 text-emerald-700',
+                        label: t('phoneLabel'),
+                        value: contact.phone,
+                      },
+                      contact?.email && {
+                        type: 'email',
+                        href: `mailto:${contact.email}`,
+                        icon: Mail,
+                        tint: 'bg-sky-500/12 text-sky-700',
+                        label: t('emailLabel'),
+                        value: contact.email,
+                      },
+                      zaloHref && {
+                        type: 'zalo',
+                        href: zaloHref,
+                        icon: MessageCircle,
+                        tint: 'bg-[#0068ff]/12 text-[#0068ff]',
+                        label: 'Zalo',
+                        value: contact?.zalo?.replace(/^https?:\/\//, '') ?? t('zalo'),
+                        external: true,
+                      },
+                      contact?.website && {
+                        type: 'website',
+                        href: contact.website,
+                        icon: Globe,
+                        tint: 'bg-reader-accent/10 text-reader-accent',
+                        label: t('website'),
+                        value: contact.website.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+                        external: true,
+                      },
+                    ].filter(Boolean) as {
+                      type: string
+                      href: string
+                      icon: typeof Phone
+                      tint: string
+                      label: string
+                      value: string
+                      external?: boolean
+                    }[]
+                  ).map((c) => (
+                    <DropdownMenuItem
+                      key={c.type}
+                      asChild
+                      className='gap-3 rounded-xl px-2.5 py-2'
                     >
-                      <span
-                        className={`flex size-9 shrink-0 items-center justify-center rounded-full [&_svg]:size-4 ${c.tint}`}
+                      <a
+                        href={c.href}
+                        onClick={() => onAction?.('contact', c.type)}
+                        {...(c.external && { target: '_blank', rel: 'noreferrer' })}
                       >
-                        <c.icon strokeWidth={ICON_STROKE} />
-                      </span>
-                      <span className='grid min-w-0 flex-1 gap-0.5'>
-                        <span className='text-[0.75rem] leading-4 text-reader-muted'>
-                          {c.label}
+                        <span
+                          className={`flex size-9 shrink-0 items-center justify-center rounded-full [&_svg]:size-4 ${c.tint}`}
+                        >
+                          <c.icon strokeWidth={ICON_STROKE} />
                         </span>
-                        <span className='truncate leading-5 font-medium text-reader-ink'>
-                          {c.value}
+                        <span className='grid min-w-0 flex-1 gap-0.5'>
+                          <span className='text-[0.75rem] leading-4 text-reader-muted'>
+                            {c.label}
+                          </span>
+                          <span className='truncate leading-5 font-medium text-reader-ink'>
+                            {c.value}
+                          </span>
                         </span>
-                      </span>
-                    </a>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+                      </a>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
         </header>
 
         {/* ---------- stage ---------- */}
         <main
           ref={stageRef}
-          className='absolute inset-x-0 top-18 bottom-26 xsm:top-[calc(3.25rem+env(safe-area-inset-top))] xsm:bottom-[calc(4rem+env(safe-area-inset-bottom))]'
+          className='absolute inset-x-0 top-18 bottom-24 xsm:top-[calc(3.25rem+env(safe-area-inset-top))] xsm:bottom-[calc(4rem+env(safe-area-inset-bottom))]'
         >
           {(pdf.status === 'loading' || opening) && (
             <LoadingState
@@ -686,13 +703,18 @@ export function FlipbookReader({
                 opening && 'pointer-events-none invisible',
               )}
             >
-              <ArrowButton
-                label={t('prev')}
-                onClick={prev}
-                disabled={index === 0}
+              <span
+                className={arrowSlide}
+                style={{ transform: `translateX(${hug}px)` }}
               >
-                <ChevronLeft strokeWidth={ICON_STROKE} />
-              </ArrowButton>
+                <ArrowButton
+                  label={t('prev')}
+                  onClick={prev}
+                  disabled={index === 0}
+                >
+                  <ChevronLeft strokeWidth={ICON_STROKE} />
+                </ArrowButton>
+              </span>
 
               <div
                 className='relative shrink-0 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]'
@@ -722,13 +744,18 @@ export function FlipbookReader({
                 />
               </div>
 
-              <ArrowButton
-                label={t('next')}
-                onClick={next}
-                disabled={spread.at(-1) === total - 1}
+              <span
+                className={arrowSlide}
+                style={{ transform: `translateX(${-hug}px)` }}
               >
-                <ChevronRight strokeWidth={ICON_STROKE} />
-              </ArrowButton>
+                <ArrowButton
+                  label={t('next')}
+                  onClick={next}
+                  disabled={spread.at(-1) === total - 1}
+                >
+                  <ChevronRight strokeWidth={ICON_STROKE} />
+                </ArrowButton>
+              </span>
             </div>
           )}
         </main>
@@ -742,97 +769,102 @@ export function FlipbookReader({
           />
         )}
 
-        {/* ---------- desktop toolbar ---------- */}
+        {/* ---------- desktop toolbar: one bar, page controls in the middle ---------- */}
         <div
           data-chrome
           className={cn(
-            'absolute inset-x-0 bottom-6 z-30 flex flex-col items-center gap-3 xsm:hidden',
+            'absolute inset-x-0 bottom-6 z-30 flex justify-center px-6 xsm:hidden',
             hideable,
           )}
         >
-          {shown && (
-            <Scrubber
-              index={spread[0] ?? 0}
-              total={total}
-              pages={pages}
-              sectionAt={sectionAt}
-              onSeek={go}
-            />
-          )}
-          {/* double bezel: a glass tray holding a solid white core */}
-          <div className={cn('rounded-full p-1', glass, glassShadow)}>
-            <div
-              role='toolbar'
-              className='flex items-center gap-0.5 rounded-full bg-white/92 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-reader-ink/5'
+          <div
+            role='toolbar'
+            className={cn(
+              'flex max-w-full items-center gap-0.5 rounded-full bg-white/88 p-1.5',
+              glass,
+              glassShadow,
+            )}
+          >
+            {hasToc && (
+              <ToolButton
+                aria-label={t('toc')}
+                aria-pressed={tocOpen}
+                disabled={!shown}
+                onClick={() => setTocOpen((o) => !o)}
+              >
+                <TableOfContents strokeWidth={ICON_STROKE} />
+              </ToolButton>
+            )}
+            <ToolButton
+              aria-label={t('thumbnails')}
+              aria-pressed={thumbsOpen}
+              disabled={!shown}
+              onClick={() => setThumbsOpen((o) => !o)}
             >
-              {hasToc && (
-                <ToolButton
-                  aria-label={t('toc')}
-                  aria-pressed={tocOpen}
-                  disabled={!shown}
-                  onClick={() => setTocOpen((o) => !o)}
-                >
-                  <TableOfContents strokeWidth={ICON_STROKE} />
-                </ToolButton>
+              <LayoutGrid strokeWidth={ICON_STROKE} />
+            </ToolButton>
+            <ToolDivider />
+            <ToolButton
+              aria-label={t('prev')}
+              disabled={!shown || index === 0}
+              onClick={prev}
+            >
+              <ChevronLeft strokeWidth={ICON_STROKE} />
+            </ToolButton>
+            <PageField
+              label={label}
+              current={spread[0] ?? 0}
+              total={total}
+              disabled={!shown}
+              onGo={go}
+            />
+            <ToolButton
+              aria-label={t('next')}
+              disabled={!shown || spread.at(-1) === total - 1}
+              onClick={next}
+            >
+              <ChevronRight strokeWidth={ICON_STROKE} />
+            </ToolButton>
+            {/* the page slider lives in the bar now, not as a second strip above it */}
+            <span className='mx-3 flex w-72 shrink items-center'>
+              {shown && (
+                <Scrubber
+                  index={spread[0] ?? 0}
+                  total={total}
+                  pages={pages}
+                  sectionAt={sectionAt}
+                  onSeek={go}
+                  className='w-full max-w-none'
+                />
               )}
-              <ToolButton
-                aria-label={t('thumbnails')}
-                aria-pressed={thumbsOpen}
-                disabled={!shown}
-                onClick={() => setThumbsOpen((o) => !o)}
-              >
-                <LayoutGrid strokeWidth={ICON_STROKE} />
-              </ToolButton>
-              <ToolDivider />
-              <ToolButton
-                aria-label={t('prev')}
-                disabled={!shown || index === 0}
-                onClick={prev}
-              >
-                <ChevronLeft strokeWidth={ICON_STROKE} />
-              </ToolButton>
-              <PageField
-                label={label}
-                current={spread[0] ?? 0}
-                total={total}
-                disabled={!shown}
-                onGo={go}
-              />
-              <ToolButton
-                aria-label={t('next')}
-                disabled={!shown || spread.at(-1) === total - 1}
-                onClick={next}
-              >
-                <ChevronRight strokeWidth={ICON_STROKE} />
-              </ToolButton>
-              <ToolDivider />
-              <ToolButton
-                aria-label={t('zoomOut')}
-                disabled={!shown || zoom === ZOOM_STEPS[0]}
-                onClick={() => zoomBy(-1)}
-              >
-                <ZoomOut strokeWidth={ICON_STROKE} />
-              </ToolButton>
-              <button
-                type='button'
-                aria-label={t('zoomReset')}
-                disabled={!shown}
-                onClick={() => setZoom(1)}
-                className='flex-center h-10 w-14 shrink-0 rounded-full font-(family-name:--font-reader-mono) text-[0.75rem] leading-4 font-medium text-reader-ink/75 tabular-nums transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-reader-ink/6 hover:text-reader-ink active:scale-[0.94]'
-              >
-                {shown ? `${Math.round(zoom * 100)}%` : t('fit')}
-              </button>
-              <ToolButton
-                aria-label={t('zoomIn')}
-                disabled={!shown || zoom === ZOOM_STEPS.at(-1)}
-                onClick={() => zoomBy(1)}
-              >
-                <ZoomIn strokeWidth={ICON_STROKE} />
-              </ToolButton>
-              <ToolDivider />
-              {fullscreenButton}
-              {downloadButton}
-            </div>
+            </span>
+            <ToolDivider />
+            <ToolButton
+              aria-label={t('zoomOut')}
+              disabled={!shown || zoom === ZOOM_STEPS[0]}
+              onClick={() => zoomBy(-1)}
+            >
+              <ZoomOut strokeWidth={ICON_STROKE} />
+            </ToolButton>
+            <button
+              type='button'
+              aria-label={t('zoomReset')}
+              disabled={!shown}
+              onClick={() => setZoom(1)}
+              className='flex-center h-10 w-14 shrink-0 rounded-full font-(family-name:--font-reader-mono) text-[0.75rem] leading-4 font-medium text-reader-ink/75 tabular-nums transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-reader-ink/6 hover:text-reader-ink active:scale-[0.94]'
+            >
+              {shown ? `${Math.round(zoom * 100)}%` : t('fit')}
+            </button>
+            <ToolButton
+              aria-label={t('zoomIn')}
+              disabled={!shown || zoom === ZOOM_STEPS.at(-1)}
+              onClick={() => zoomBy(1)}
+            >
+              <ZoomIn strokeWidth={ICON_STROKE} />
+            </ToolButton>
+            <ToolDivider />
+            {fullscreenButton}
+            {downloadButton}
           </div>
         </div>
 
@@ -949,6 +981,8 @@ export function FlipbookReader({
   )
 }
 
+const arrowSlide = 'shrink-0 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]'
+
 function ArrowButton({
   label,
   children,
@@ -960,7 +994,7 @@ function ArrowButton({
       className={cn(
         glass,
         glassShadow,
-        'size-12 shrink-0 bg-white/80 text-reader-ink transition-[transform,background-color,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-white active:translate-y-0 active:scale-95 disabled:opacity-0 xsm:hidden',
+        'size-14 shrink-0 bg-white/85 text-reader-accent [&_svg]:size-6 transition-[transform,background-color,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-white active:translate-y-0 active:scale-95 disabled:opacity-0 xsm:hidden',
       )}
       {...props}
     >

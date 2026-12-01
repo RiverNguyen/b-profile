@@ -8,6 +8,7 @@ import {
   HardDrive,
   LayoutDashboard,
   LogOut,
+  Settings,
   Users,
 } from 'lucide-react'
 import Image from 'next/image'
@@ -136,10 +137,10 @@ export function AppSidebar({ user, profileCount, storageBytes }: Props) {
             })}
           </SidebarMenu>
         </SidebarGroup>
-        {showUsers && (
-          <SidebarGroup>
-            <SidebarGroupLabel className={groupLabel}>Hệ thống</SidebarGroupLabel>
-            <SidebarMenu>
+        <SidebarGroup>
+          <SidebarGroupLabel className={groupLabel}>Hệ thống</SidebarGroupLabel>
+          <SidebarMenu>
+            {showUsers && (
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
@@ -152,9 +153,21 @@ export function AppSidebar({ user, profileCount, storageBytes }: Props) {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
+            )}
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.includes('/admin/settings')}
+                className={navButton}
+              >
+                <Link href='/admin/settings'>
+                  <Settings />
+                  Cài đặt
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter>

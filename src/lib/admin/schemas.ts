@@ -58,7 +58,26 @@ export const resetSchema = z
   })
 export type ResetInput = z.input<typeof resetSchema>
 
-// ---- members (settings) ----
+// ---- account settings ----
+
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(1, 'Nhập họ tên.').max(100, 'Tối đa 100 ký tự.'),
+})
+export type UpdateProfileInput = z.input<typeof updateProfileSchema>
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Nhập mật khẩu hiện tại.'),
+    password: z.string().refine(isStrongPassword, 'Mật khẩu chưa đạt đủ các điều kiện bên dưới.'),
+    confirm: z.string().min(1, 'Nhập lại mật khẩu.'),
+  })
+  .refine((d) => d.password === d.confirm, {
+    path: ['confirm'],
+    message: 'Mật khẩu xác nhận không khớp.',
+  })
+export type ChangePasswordInput = z.input<typeof changePasswordSchema>
+
+// ---- members ----
 
 export const appRoleSchema = z.enum(APP_ROLES)
 

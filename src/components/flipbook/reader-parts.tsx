@@ -135,12 +135,14 @@ export function Scrubber({
   pages,
   sectionAt,
   onSeek,
+  className,
 }: {
   index: number
   total: number
   pages: string[]
   sectionAt: (page: number) => string | undefined
   onSeek: (index: number) => void
+  className?: string
 }) {
   const t = useTranslations('Flipbook')
   const ref = useRef<HTMLDivElement>(null)
@@ -162,7 +164,10 @@ export function Scrubber({
       aria-valuemin={1}
       aria-valuemax={total}
       aria-valuenow={index + 1}
-      className='group relative -my-2 w-160 max-w-[calc(100vw-4rem)] cursor-pointer py-2 outline-none focus-visible:ring-2 focus-visible:ring-reader-accent/40'
+      className={cn(
+        'group relative -my-2 w-160 max-w-[calc(100vw-4rem)] cursor-pointer py-2 outline-none focus-visible:ring-2 focus-visible:ring-reader-accent/40',
+        className,
+      )}
       onPointerMove={(e) => setHover(at(e.clientX))}
       onPointerLeave={() => setHover(null)}
       onClick={(e) => onSeek(at(e.clientX).page)}
@@ -172,7 +177,7 @@ export function Scrubber({
         e.stopPropagation()
       }}
     >
-      <div className='h-[0.1875rem] overflow-hidden rounded-full bg-reader-ink/10 transition-[height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:h-1.5'>
+      <div className='h-1 overflow-hidden rounded-full bg-reader-ink/10 transition-[height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:h-1.5'>
         <div
           className='h-full rounded-full bg-reader-accent transition-[width] duration-300'
           style={{ width: `${(index / last) * 100}%` }}

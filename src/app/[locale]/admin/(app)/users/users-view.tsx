@@ -37,11 +37,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import {
-  createMemberAction,
-  type Member,
-  setMemberRoleAction,
-} from '@/lib/admin/member-actions'
+import { createMemberAction, type Member, setMemberRoleAction } from '@/lib/admin/member-actions'
 import { PASSWORD_RULES } from '@/lib/admin/password-rules'
 import { type AppRole, canSetMemberRole, ROLE_LABEL } from '@/lib/admin/roles'
 import { type CreateMemberInput, createMemberSchema } from '@/lib/admin/schemas'
@@ -109,13 +105,7 @@ function RoleBadge({ role }: { role: AppRole }) {
   )
 }
 
-function MembersTable({
-  members,
-  currentUserId,
-}: {
-  members: Member[]
-  currentUserId: string
-}) {
+function MembersTable({ members, currentUserId }: { members: Member[]; currentUserId: string }) {
   const router = useRouter()
   const [pendingId, setPendingId] = useState<string | null>(null)
 

@@ -14,9 +14,7 @@ import {
 import { auth } from '@/lib/server/auth'
 import { assertAdminRole } from '@/lib/server/session'
 
-export type ActionResult =
-  | { ok: true }
-  | { ok: false; error?: string; fieldErrors?: FieldErrors }
+export type ActionResult = { ok: true } | { ok: false; error?: string; fieldErrors?: FieldErrors }
 
 export type Member = {
   id: string
@@ -26,6 +24,8 @@ export type Member = {
 }
 
 type AuthError = { message?: string; status?: number; code?: string } | null
+
+type ListedUser = { id: string; name?: string | null; email: string; role?: unknown }
 
 type AdminApi = {
   createUser(body: {
@@ -37,7 +37,7 @@ type AdminApi = {
   listUsers(opts?: {
     query?: { limit?: number; sortBy?: string; sortDirection?: 'asc' | 'desc' }
   }): Promise<{
-    data?: { users?: Array<{ id: string; name?: string | null; email: string; role?: unknown }> } | null
+    data?: { users?: ListedUser[] } | null
     error: AuthError
   }>
   setRole(body: {
@@ -48,12 +48,7 @@ type AdminApi = {
 
 const admin = (auth as unknown as { admin: AdminApi }).admin
 
-function mapMember(u: {
-  id: string
-  name?: string | null
-  email: string
-  role?: unknown
-}): Member {
+function mapMember(u: { id: string; name?: string | null; email: string; role?: unknown }): Member {
   return {
     id: u.id,
     name: u.name?.trim() || u.email,
@@ -87,7 +82,9 @@ export async function createMemberAction(input: CreateMemberInput): Promise<Acti
     role: neonRole,
   })
   if (error) {
-    const taken = error.status === 422 || /EXIST|ALREADY|UNIQUE|DUPLICATE/i.test(error.code ?? error.message ?? '')
+    const taken =
+      error.status === 422 ||
+      /EXIST|ALREADY|UNIQUE|DUPLICATE/i.test(error.code ?? error.message ?? '')
     if (taken) {
       return {
         ok: false,
@@ -103,7 +100,10 @@ export async function createMemberAction(input: CreateMemberInput): Promise<Acti
     // ensure role sticks even if createUser ignored the field
     const set = await admin.setRole({ userId, role: neonRole })
     if (set.error) {
-      return { ok: false, error: 'Đã tạo tài khoản nhưng chưa gán được vai trò. Thử đổi role trong bảng.' }
+      return {
+        ok: false,
+        error: 'Đã tạo tài khoản nhưng chưa gán được vai trò. Thử đổi role trong bảng.',
+      }
     }
   }
 
