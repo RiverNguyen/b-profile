@@ -125,7 +125,20 @@ export async function uploadPages(
   await send('manifest.json', new Blob([JSON.stringify(manifest)]), 'application/json')
 }
 
-/** XHR (not fetch) for upload progress. Resolves with the stored object key. */
+type SignResponse = {
+  key: string
+  upload: { method: 'PUT'; url: string; headers?: Record<string, string> }
+  error?: string
+}
+
+type CompleteResponse = {
+  key: string
+  size: number
+  assetId: string
+  error?: string
+}
+
+/** Direct-to-R2 upload (bypasses Vercel 4.5 MB body limit). XHR for progress. */
 export function uploadObject(
   body: Blob,
   kind: 'pdf' | 'image',
@@ -134,28 +147,67 @@ export function uploadObject(
   /** library metadata: file name, pages (PDF), w/h (image), folder id */
   meta: Record<string, string | number | undefined> = {},
 ): Promise<{ key: string; size: number; assetId: string }> {
-  return new Promise((resolve, reject) => {
+  return (async () => {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+
+    const contentType =
+      body.type || (kind === 'pdf' ? 'application/pdf' : 'image/jpeg')
+
+    const signRes = await fetch('/api/admin/upload/sign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, contentType, size: body.size }),
+      signal,
+    })
+    const signed = (await signRes.json().catch(() => ({}))) as SignResponse
+    if (!signRes.ok) throw new Error(signed.error || `Không lấy được URL tải lên (${signRes.status}).`)
+    if (!signed.key || signed.upload?.method !== 'PUT' || !signed.upload.url)
+      throw new Error('Phản hồi ký tải lên không hợp lệ.')
+
+    await putToR2(signed.upload.url, body, contentType, signed.upload.headers, onProgress, signal)
+
+    const completeBody: Record<string, string | number> = { key: signed.key }
+    for (const [k, v] of Object.entries(meta)) if (v !== undefined && v !== '') completeBody[k] = v
+
+    const completeRes = await fetch('/api/admin/upload/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(completeBody),
+      signal,
+    })
+    const done = (await completeRes.json().catch(() => ({}))) as CompleteResponse
+    if (!completeRes.ok) throw new Error(done.error || `Tải lên thất bại (${completeRes.status}).`)
+    return { key: done.key, size: done.size, assetId: done.assetId }
+  })()
+}
+
+function putToR2(
+  url: string,
+  body: Blob,
+  contentType: string,
+  extraHeaders: Record<string, string> | undefined,
+  onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
+) {
+  return new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    const qs = new URLSearchParams({ kind })
-    for (const [k, v] of Object.entries(meta)) if (v !== undefined && v !== '') qs.set(k, String(v))
-    xhr.open('POST', `/api/admin/upload?${qs}`)
-    xhr.setRequestHeader(
-      'Content-Type',
-      body.type || (kind === 'pdf' ? 'application/pdf' : 'image/jpeg'),
-    )
+    xhr.open('PUT', url)
+    xhr.setRequestHeader('Content-Type', contentType)
+    for (const [k, v] of Object.entries(extraHeaders ?? {})) {
+      if (k.toLowerCase() === 'content-type') continue
+      xhr.setRequestHeader(k, v)
+    }
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total)
     xhr.onload = () => {
-      const res = (() => {
-        try {
-          return JSON.parse(xhr.responseText)
-        } catch {
-          return {}
-        }
-      })()
-      if (xhr.status >= 200 && xhr.status < 300) resolve(res)
-      else reject(new Error(res.error || `Tải lên thất bại (${xhr.status}).`))
+      if (xhr.status >= 200 && xhr.status < 300) resolve()
+      else reject(new Error(`Tải lên storage thất bại (${xhr.status}).`))
     }
-    xhr.onerror = () => reject(new Error('Mất kết nối khi tải lên.'))
+    xhr.onerror = () =>
+      reject(
+        new Error(
+          'Không tải được lên storage (CORS hoặc mất kết nối). Kiểm tra CORS bucket R2.',
+        ),
+      )
     xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'))
     signal?.addEventListener('abort', () => xhr.abort())
     xhr.send(body)

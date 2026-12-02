@@ -49,6 +49,7 @@ Tài khoản admin không tự đăng ký được: tạo bằng `neon neon-auth
 ## Cách lưu PDF
 
 - PDF gốc lưu ở `pdf/<id>.pdf` trên R2, giữ nguyên chất lượng cho nút "Tải xuống".
+- Admin upload thẳng lên R2 bằng URL ký sẵn (tránh giới hạn body ~4.5 MB của Vercel Functions). Bucket R2 cần CORS cho origin app (`PUT` + `GET`/`HEAD`, header `*`), ví dụ `https://b-profile-rho.vercel.app` và `http://localhost:3000`.
 - Khi tải lên, trình duyệt của admin dựng mỗi trang thành JPEG 2000px: `pages/<id>/N.jpg` + `manifest.json` (số trang, tỷ lệ, mục lục). Trang xem chỉ tải các ảnh này, nên mở nhanh dù PDF gốc hàng trăm MB. PDF cũ chưa có ảnh trang thì chạy `pnpm pages:generate`.
 - Mục lục: lấy từ bookmark của PDF, không có thì lấy tiêu đề từng trang; admin có thể nhập tay trong trang chỉnh sửa (ưu tiên hơn).
 
